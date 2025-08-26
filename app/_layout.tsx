@@ -5,26 +5,16 @@ import "react-native-reanimated";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { PaperProvider } from "react-native-paper";
-import { customLightTheme, customDarkTheme } from "@/constants/Theme";
-import { useColorScheme } from "@/hooks/useColorScheme";
 import { AuthProvider } from "@/contexts/AuthContext";
+import { ThemeProvider, useAppTheme } from "@/contexts/ThemeContext";
 
-export default function RootLayout() {
-  const colorScheme = useColorScheme();
-  const [loaded] = useFonts({
-    SpaceMono: require("../assets/fonts/SpaceMono-Regular.ttf"),
-  });
-
-  if (!loaded) {
-    // Async font loading only occurs in development.
-    return null;
-  }
-
+// Inner component that uses theme context
+function AppContent() {
+  const { currentTheme } = useAppTheme();
   const queryClient = new QueryClient();
-  const paperTheme = colorScheme === "dark" ? customDarkTheme : customLightTheme;
 
   return (
-    <PaperProvider theme={paperTheme}>
+    <PaperProvider theme={currentTheme}>
       <AuthProvider>
         <QueryClientProvider client={queryClient}>
           <Stack>
@@ -37,5 +27,21 @@ export default function RootLayout() {
         </QueryClientProvider>
       </AuthProvider>
     </PaperProvider>
+  );
+}
+
+export default function RootLayout() {
+  const [loaded] = useFonts({
+    SpaceMono: require("../assets/fonts/SpaceMono-Regular.ttf"),
+  });
+
+  if (!loaded) {
+    return null;
+  }
+
+  return (
+    <ThemeProvider>
+      <AppContent />
+    </ThemeProvider>
   );
 }
