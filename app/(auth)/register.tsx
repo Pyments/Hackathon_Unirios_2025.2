@@ -1,6 +1,5 @@
 import Divider from "@/components/Divider";
 import { useAuth } from "@/contexts/AuthContext";
-import FontAwesome from '@expo/vector-icons/FontAwesome';
 import { useRouter } from "expo-router";
 import { Alert, Image, SafeAreaView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 // import { LinearGradient } from "expo-linear-gradient"
@@ -15,6 +14,10 @@ export default function RegisterPage() {
   const { signUp } = useAuth();
 
   const handleRegister = async () => {
+    if (!password.length || !email.length || !confirmPassword){
+      Alert.alert("Ooops!Campos inválidos", "Parece que o E-mail ou senha estão em branco");
+      return;
+    }
     if (password !== confirmPassword) {
       Alert.alert("Erro", "As senhas não coincidem.");
       return;
@@ -75,10 +78,6 @@ export default function RegisterPage() {
         <Divider />
         <Text style={{color: "#c1c1c1"}}>ou</Text>
         <Divider />
-      </View>
-      <View style={styles.googleButton}>
-        <FontAwesome name="google" size={24} color={"back"} />
-        <Text>Entre com o Google</Text>
       </View>
       <View style={{flexDirection: "row", gap: 3}}>
         <Text>Já possui conta?</Text>
@@ -146,16 +145,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
-    marginVertical: 20
-  },
-  googleButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    borderWidth: 1,
-    borderRadius: 8,
-    padding: 8,
-    gap: 8,
-    borderColor: "#f0b40fff",
     marginVertical: 20
   }
 });
