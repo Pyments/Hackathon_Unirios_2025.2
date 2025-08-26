@@ -1,4 +1,4 @@
-package com.anonymous.hackathon_2025_2
+package com.hackathon20252
 
 import android.app.Application
 import android.content.res.Configuration
