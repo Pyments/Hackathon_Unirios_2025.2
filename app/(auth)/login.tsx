@@ -1,4 +1,3 @@
-import Divider from "@/components/Divider";
 import { useAuth } from "@/contexts/AuthContext";
 import { validateLoginForm } from "@/utils/validation";
 import { useRouter } from "expo-router";
@@ -13,6 +12,8 @@ import {
   SafeAreaView,
   TouchableOpacity,
 } from "react-native";
+import Background from "@/components/Background";
+import { Divider } from "react-native-paper";
 
 export default function LoginPage() {
   const [email, setEmail] = useState<string>("");
@@ -76,6 +77,7 @@ export default function LoginPage() {
 
   return (
     <SafeAreaView style={styles.container}>
+      <Background />
       <View style={styles.logoView}>
         <Image
           source={require("../../assets/images/logo.png")}
@@ -157,13 +159,6 @@ const styles = StyleSheet.create({
     padding: 20,
     alignItems: "center",
     justifyContent: "center",
-  },
-  background: {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    top: 0,
-    bottom: 0,
   },
   logoView: {
     alignItems: "center",

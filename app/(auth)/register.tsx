@@ -1,4 +1,3 @@
-import Divider from "@/components/Divider";
 import { useAuth } from "@/contexts/AuthContext";
 import { validateRegisterForm } from "@/utils/validation";
 import { useRouter } from "expo-router";
@@ -13,6 +12,9 @@ import {
   View,
 } from "react-native";
 import { useState } from "react";
+import PasswordInput from "@/components/PasswordInput";
+import Background from "@/components/Background";
+import { Divider } from "react-native-paper";
 
 export default function RegisterPage() {
   const [email, setEmail] = useState<string>("");
@@ -78,6 +80,7 @@ export default function RegisterPage() {
 
   return (
     <SafeAreaView style={styles.container}>
+      <Background />
       <View style={styles.logoView}>
         <Image
           source={require("../../assets/images/logo.png")}
@@ -143,6 +146,25 @@ export default function RegisterPage() {
             <Text style={styles.errorText}>{confirmPasswordError}</Text>
           ) : null}
         </View>
+        <TextInput
+          style={styles.input}
+          inputMode="email"
+          placeholder="Digite seu E-mail"
+          autoComplete="email"
+          enterKeyHint="next"
+          value={email}
+          onChangeText={setEmail}
+        />
+        <PasswordInput
+          password={password}
+          setPassword={setPassword}
+          inputStyles={styles.input}
+        />
+        <PasswordInput
+          password={confirmPassword}
+          setPassword={setConfirmPassword}
+          inputStyles={styles.input}
+        />
       </View>
 
       <TouchableOpacity
@@ -180,13 +202,6 @@ const styles = StyleSheet.create({
     padding: 20,
     alignItems: "center",
     justifyContent: "center",
-  },
-  background: {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    top: 0,
-    bottom: 0,
   },
   logoView: {
     alignItems: "center",
