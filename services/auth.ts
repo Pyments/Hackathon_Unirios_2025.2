@@ -1,18 +1,27 @@
-import { auth, db, FIREBASE_COLLECTIONS } from '@/lib/firebase';
-import { User } from '@/types/User';
+import { auth, db } from "@/FirebaseConfig";
+import { User } from "@/types/User";
 import {
   createUserWithEmailAndPassword,
   signOut as firebaseSignOut,
   User as FirebaseUser,
-  signInWithEmailAndPassword
-} from 'firebase/auth';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
+  signInWithEmailAndPassword,
+} from "firebase/auth";
+import { doc, getDoc, setDoc } from "firebase/firestore";
 
-export const createUserDocument = async (firebaseUser: FirebaseUser): Promise<User> => {
+export const FIREBASE_COLLECTIONS = {
+  USERS: "users",
+  GROUPS: "groups",
+  HABITS: "habits",
+  CHECKINS: "checkIns",
+} as const;
+
+export const createUserDocument = async (
+  firebaseUser: FirebaseUser
+): Promise<User> => {
   const userData: User = {
     uid: firebaseUser.uid,
-    email: firebaseUser.email || '',
-    name: firebaseUser.displayName || '',
+    email: firebaseUser.email || "",
+    name: firebaseUser.displayName || "",
     createdAt: new Date().toISOString(),
     groups: [],
   };
@@ -20,8 +29,12 @@ export const createUserDocument = async (firebaseUser: FirebaseUser): Promise<Us
   return userData;
 };
 
-export const getUserData = async (firebaseUser: FirebaseUser): Promise<User | null> => {
-  const userDoc = await getDoc(doc(db, FIREBASE_COLLECTIONS.USERS, firebaseUser.uid));
+export const getUserData = async (
+  firebaseUser: FirebaseUser
+): Promise<User | null> => {
+  const userDoc = await getDoc(
+    doc(db, FIREBASE_COLLECTIONS.USERS, firebaseUser.uid)
+  );
   if (userDoc.exists()) {
     return userDoc.data() as User;
   }
@@ -29,14 +42,16 @@ export const getUserData = async (firebaseUser: FirebaseUser): Promise<User | nu
 };
 
 export const signIn = async (email: string, password: string) => {
-  console.log("Signing in:", email);
-  var a = await signInWithEmailAndPassword(auth, email, password);
-  console.log("Sign-in successful for:", email);
-  return a;
+  const result = await signInWithEmailAndPassword(auth, email, password);
+  return result;
 };
 
 export const signUp = async (email: string, password: string) => {
-  const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+  const userCredential = await createUserWithEmailAndPassword(
+    auth,
+    email,
+    password
+  );
   if (userCredential.user) {
     await createUserDocument(userCredential.user);
   }
@@ -45,4 +60,12 @@ export const signUp = async (email: string, password: string) => {
 
 export const signOut = async () => {
   return await firebaseSignOut(auth);
+};
+
+export const logoutWithNavigation = async () => {
+  try {
+    await firebaseSignOut(auth);
+  } catch (error) {
+    throw error;
+  }
 };

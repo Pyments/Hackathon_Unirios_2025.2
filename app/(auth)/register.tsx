@@ -1,4 +1,3 @@
-import { useAuth } from "@/contexts/AuthContext";
 import { validateRegisterForm } from "@/utils/validation";
 import { useRouter } from "expo-router";
 import {
@@ -14,6 +13,7 @@ import {
 import { useState } from "react";
 import Background from "@/components/Background";
 import PasswordInput from "@/components/PasswordInput";
+import { signUp } from "@/services/auth";
 
 export default function RegisterPage() {
   const [email, setEmail] = useState<string>("");
@@ -24,7 +24,6 @@ export default function RegisterPage() {
   const [passwordError, setPasswordError] = useState<string>("");
   const [confirmPasswordError, setConfirmPasswordError] = useState<string>("");
 
-  const { signUp } = useAuth();
   const router = useRouter();
 
   const clearErrors = () => {
@@ -54,11 +53,7 @@ export default function RegisterPage() {
     }
 
     try {
-      console.log("Register: Starting sign up for:", email);
       await signUp(email, password);
-      console.log(
-        "Register: Sign up completed, auth state will trigger UI update"
-      );
     } catch (error: any) {
       let errorMessage = "Erro desconhecido";
       if (error.code === "auth/email-already-in-use") {
@@ -162,7 +157,7 @@ export default function RegisterPage() {
       <View style={styles.dividerView}></View>
       <View style={{ flexDirection: "row", gap: 3 }}>
         <Text>Já possui conta?</Text>
-        <TouchableOpacity onPress={() => router.navigate("/login")}>
+        <TouchableOpacity onPress={() => router.navigate("/(auth)")}>
           <Text style={{ fontWeight: "700" }}>Faça login</Text>
         </TouchableOpacity>
       </View>

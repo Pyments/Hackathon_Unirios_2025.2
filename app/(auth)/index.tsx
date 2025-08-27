@@ -1,4 +1,4 @@
-import { useAuth } from "@/contexts/AuthContext";
+import { auth } from "@/FirebaseConfig";
 import { validateLoginForm } from "@/utils/validation";
 import { useRouter } from "expo-router";
 import { useState } from "react";
@@ -13,7 +13,7 @@ import {
   TouchableOpacity,
 } from "react-native";
 import Background from "@/components/Background";
-import { Divider } from "react-native-paper";
+import { signInWithEmailAndPassword } from "firebase/auth";
 
 export default function LoginPage() {
   const [email, setEmail] = useState<string>("");
@@ -22,8 +22,17 @@ export default function LoginPage() {
   const [emailError, setEmailError] = useState<string>("");
   const [passwordError, setPasswordError] = useState<string>("");
 
-  const { signIn } = useAuth();
   const router = useRouter();
+
+  const signIn = async () => {
+    try {
+      const user = await signInWithEmailAndPassword(auth, email, password);
+      if (user) router.replace("/(tabs)");
+    } catch (error) {
+      console.error(error);
+      alert("Sign in failed: " + error);
+    }
+  };
 
   const clearErrors = () => {
     setEmailError("");
@@ -54,8 +63,7 @@ export default function LoginPage() {
     }, 15000);
 
     try {
-      console.log("Login: Starting sign in for:", email);
-      await signIn(email, password);
+      await signIn();
       clearTimeout(timeoutId);
     } catch (error: any) {
       clearTimeout(timeoutId);

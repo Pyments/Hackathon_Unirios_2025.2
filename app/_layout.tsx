@@ -1,56 +1,53 @@
 import { useFonts } from "expo-font";
-import { Stack } from "expo-router";
-import { StatusBar } from "expo-status-bar";
+import { router, Stack, useSegments } from "expo-router";
 
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { PaperProvider, ActivityIndicator } from "react-native-paper";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { ThemeProvider, useAppTheme } from "@/contexts/ThemeContext";
 import { StyleSheet } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
+import { useEffect } from "react";
 
-function AuthStack() {
-  return (
-    <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="(auth)/login" />
-      <Stack.Screen name="(auth)/register" />
-    </Stack>
-  );
-}
-
-function MainAppStack() {
-  return (
-    <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="(tabs)" />
-      <Stack.Screen name="(settings)" />
-      <Stack.Screen name="+not-found" />
-    </Stack>
-  );
-}
-
-function LoadingScreen() {
-  return (
-    <Animated.View entering={FadeIn} style={styles.loadingContainer}>
-      <ActivityIndicator size="large" />
-    </Animated.View>
-  );
-}
-
-function App() {
+function AppContent() {
   const { currentTheme } = useAppTheme();
   const { user, loading } = useAuth();
-  const queryClient = new QueryClient();
+  const segments = useSegments();
+
+  useEffect(() => {
+    if (loading) return;
+
+    const inAuthGroup = segments[0] === "(auth)";
+    const inMainGroup =
+      segments[0] === "(tabs)" || segments[0] === "(settings)";
+    if (user && inAuthGroup) {
+      router.replace("/(tabs)");
+    } else if (!user && inMainGroup) {
+      router.replace("/(auth)");
+    }
+  }, [user, loading, segments]);
+
   return (
     <PaperProvider theme={currentTheme}>
-      <QueryClientProvider client={queryClient}>
-        {loading ? <LoadingScreen /> : user ? <MainAppStack /> : <AuthStack />}
-        <StatusBar style="auto" />
-      </QueryClientProvider>
+      {loading ? (
+        <Animated.View entering={FadeIn} style={styles.loadingContainer}>
+          <ActivityIndicator size="large" />
+        </Animated.View>
+      ) : user ? (
+        <Stack screenOptions={{ headerShown: false }}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="(settings)" />
+          <Stack.Screen name="+not-found" />
+        </Stack>
+      ) : (
+        <Stack screenOptions={{ headerShown: false }}>
+          <Stack.Screen name="(auth)" />
+        </Stack>
+      )}
     </PaperProvider>
   );
 }
 
-export default function RootLayout() {
+export default function App() {
   const [loaded] = useFonts({
     SpaceMono: require("../assets/fonts/SpaceMono-Regular.ttf"),
   });
@@ -62,7 +59,7 @@ export default function RootLayout() {
   return (
     <ThemeProvider>
       <AuthProvider>
-        <App />
+        <AppContent />
       </AuthProvider>
     </ThemeProvider>
   );
