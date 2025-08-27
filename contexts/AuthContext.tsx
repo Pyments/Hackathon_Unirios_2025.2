@@ -1,14 +1,14 @@
 import { auth } from "@/lib/firebase";
 import {
-  signIn,
-  signUp,
-  signOut,
-  getUserData,
   createUserDocument,
-} from "@/services/auth";
+  getUserData,
+  signIn,
+  signOut,
+  signUp,
+} from "@/services/authService";
 import { User } from "@/types/User";
-import { User as FirebaseUser, onAuthStateChanged } from "firebase/auth";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { User as FirebaseUser, onAuthStateChanged } from "firebase/auth";
 import React, { createContext, useContext, useEffect, useState } from "react";
 
 interface AuthContextType {

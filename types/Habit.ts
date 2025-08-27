@@ -1,14 +1,14 @@
 export interface Habit {
   habitId: string;
   title: string;
-  description: string;
+  description?: string;
   frequency: {
     type: "daily" | "weekly" | "monthly" | "custom";
     details?: {
       daysOfWeek?: number[];
     };
   };
+  timesPerDay: number;
   createdAt: string;
-  streak: number;
-  reminders: boolean;
+  createdBy?: string;
 }
