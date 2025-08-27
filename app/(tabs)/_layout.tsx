@@ -1,10 +1,11 @@
 import { Tabs } from "expo-router";
 import React from "react";
 import { HapticTab } from "@/components/HapticTab";
-import { IconSymbol } from "@/components/ui/IconSymbol";
+import FontAwesome from "@expo/vector-icons/FontAwesome";
 import TabBarBackground from "@/components/ui/TabBarBackground";
 import { Colors } from "@/constants/Colors";
 import { useColorScheme } from "@/hooks/useColorScheme";
+import { Image } from "react-native";
 
 export default function TabLayout() {
   const colorScheme = useColorScheme();
@@ -12,10 +13,12 @@ export default function TabLayout() {
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? "light"].tint,
+        // tabBarActiveTintColor: Colors[colorScheme ?? "light"].tint,
+        tabBarActiveTintColor: "#f0b40fff",
+        // tabBarBadgeStyle: {backgroundColor: "#000000"},
         headerShown: false,
-        tabBarButton: HapticTab,
-        tabBarBackground: TabBarBackground,
+        // tabBarButton: HapticTab,
+        // tabBarBackground: () => <View style={{backgroundColor: "#f0b40fff", flex: 1}}></View>,
       }}
     >
       <Tabs.Screen
@@ -23,7 +26,7 @@ export default function TabLayout() {
         options={{
           title: "Atividades",
           tabBarIcon: ({ color }) => (
-            <IconSymbol size={24} name="plus.circle.fill" color={color} />
+            <FontAwesome size={24} name="smile-o" color={color} />
           ),
         }}
       />
@@ -32,7 +35,7 @@ export default function TabLayout() {
         options={{
           title: "Grupos",
           tabBarIcon: ({ color }) => (
-            <IconSymbol size={24} name="person.2.fill" color={color} />
+            <FontAwesome size={24} name="group" color={color} />
           ),
         }}
       />
@@ -41,7 +44,7 @@ export default function TabLayout() {
         options={{
           title: "Home",
           tabBarIcon: ({ color }) => (
-            <IconSymbol size={28} name="house.fill" color={color} />
+            <FontAwesome size={28} name="home" color={color} />
           ),
         }}
       />
@@ -50,7 +53,7 @@ export default function TabLayout() {
         options={{
           title: "Pontuações",
           tabBarIcon: ({ color }) => (
-            <IconSymbol size={24} name="medal.fill" color={color} />
+            <Image source={{ uri: "https://pics.freeicons.io/uploads/icons/png/7032008891680189658-512.png" }} style={{ width: 24, height: 24, tintColor: color && color }} />
           ),
         }}
       />
@@ -59,7 +62,7 @@ export default function TabLayout() {
         options={{
           title: "Perfil",
           tabBarIcon: ({ color }) => (
-            <IconSymbol size={24} name="person.fill" color={color} />
+            <Image source={{ uri: "https://pics.freeicons.io/uploads/icons/png/19064913241674317856-512.png" }} style={{ width: 24, height: 24, tintColor: color && color }} />
           ),
         }}
       />
