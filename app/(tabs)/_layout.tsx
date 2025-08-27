@@ -1,18 +1,25 @@
 import { Tabs } from "expo-router";
 import React from "react";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
-import { Image } from "react-native";
+import { Image, View } from "react-native";
+import { useTheme } from "react-native-paper";
 
 export default function TabLayout() {
+  const theme = useTheme();
+
   return (
     <Tabs
       screenOptions={{
-        // tabBarActiveTintColor: Colors[colorScheme ?? "light"].tint,
-        tabBarActiveTintColor: "#f0b40fff",
-        // tabBarBadgeStyle: {backgroundColor: "#000000"},
+        tabBarActiveTintColor: theme.dark
+          ? "#ea580c"
+          : theme.colors.primary,
+        tabBarBadgeStyle: { backgroundColor: "#000000" },
         headerShown: false,
-        // tabBarButton: HapticTab,
-        // tabBarBackground: () => <View style={{backgroundColor: "#f0b40fff", flex: 1}}></View>,
+        tabBarBackground: () => (
+          <View
+            style={{ flex: 1, backgroundColor: theme.colors.background }}
+          ></View>
+        ),
       }}
     >
       <Tabs.Screen
