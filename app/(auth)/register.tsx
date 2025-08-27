@@ -1,9 +1,9 @@
-import Divider from "@/components/Divider";
 import { useAuth } from "@/contexts/AuthContext";
 import { useRouter } from "expo-router";
 import { Alert, Image, SafeAreaView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
-// import { LinearGradient } from "expo-linear-gradient"
 import { useState } from "react";
+import PasswordInput from "@/components/PasswordInput";
+import Background from "@/components/Background";
 
 const router = useRouter();
 
@@ -33,9 +33,7 @@ export default function RegisterPage() {
 
   return (
     <SafeAreaView style={styles.container}>
-      {/* <LinearGradient
-        colors={["#f0b40fff", "transparent"]}
-      /> */}
+      <Background />
       <View style={styles.logoView}>
         <Image source={require("../../assets/images/logo.png")} style={styles.logo} />
         <Text style={styles.logoText}>Tranquili</Text>
@@ -50,22 +48,8 @@ export default function RegisterPage() {
           value={email}
           onChangeText={setEmail}
         />
-        <TextInput
-          inputMode="text"
-          placeholder="Digite sua Senha"
-          style={styles.input}
-          value={password}
-          onChangeText={setPassword}
-          secureTextEntry
-        />
-        <TextInput
-          inputMode="text"
-          placeholder="Repita sua Senha"
-          style={styles.input}
-          value={confirmPassword}
-          onChangeText={setConfirmPassword}
-          secureTextEntry
-        />
+        <PasswordInput password={password} setPassword={setPassword} inputStyles={styles.input} />
+        <PasswordInput password={confirmPassword} setPassword={setConfirmPassword} inputStyles={styles.input} />
       </View>
       <TouchableOpacity
         style={styles.registerButton}
@@ -74,11 +58,6 @@ export default function RegisterPage() {
         >
         <Text>Registar-se</Text>
       </TouchableOpacity>
-      <View style={styles.dividerView}>
-        <Divider />
-        <Text style={{color: "#c1c1c1"}}>ou</Text>
-        <Divider />
-      </View>
       <View style={{flexDirection: "row", gap: 3}}>
         <Text>Já possui conta?</Text>
         <TouchableOpacity onPress={() => router.navigate("/login")}>
@@ -96,13 +75,6 @@ const styles = StyleSheet.create({
     padding: 20,
     alignItems: "center",
     justifyContent: "center"
-  },
-  background: {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    top: 0,
-    bottom: 0,
   },
   logoView: {
     alignItems: "center",
@@ -140,11 +112,5 @@ const styles = StyleSheet.create({
   enterWithGoogle: {
     borderWidth: 2,
     borderColor: "#f0b40fff",
-  },
-  dividerView: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    marginVertical: 20
   }
 });

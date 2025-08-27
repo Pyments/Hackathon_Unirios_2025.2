@@ -1,10 +1,9 @@
-import Divider from "@/components/Divider";
 import { useAuth } from "@/contexts/AuthContext";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Alert, Image, SafeAreaView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
-
-// import { LinearGradient } from "expo-linear-gradient"
+import PasswordInput from "@/components/PasswordInput";
+import Background from "@/components/Background";
 
 const router = useRouter();
 
@@ -28,9 +27,7 @@ export default function LoginPage() {
 
   return (
     <SafeAreaView style={styles.container}>
-      {/* <LinearGradient
-        colors={["#f0b40fff", "transparent"]}
-      /> */}
+      <Background />
       <View style={styles.logoView}>
         <Image source={require("../../assets/images/logo.png")} style={styles.logo} />
         <Text style={styles.logoText}>Tranquili</Text>
@@ -44,14 +41,11 @@ export default function LoginPage() {
           enterKeyHint="next"
           value={email}
           onChangeText={value => setEmail(value)}
-        />      
-        <TextInput
-          inputMode="text"
-          placeholder="Digite sua Senha"
-          style={styles.input}
-          value={password}
-          onChangeText={value => setPassword(value)}
-          secureTextEntry
+        />
+        <PasswordInput 
+        password={password}
+        setPassword={setPassword}
+        inputStyles={styles.input}
         />
       </View>
       <TouchableOpacity
@@ -61,11 +55,6 @@ export default function LoginPage() {
         >
         <Text>Login</Text>
       </TouchableOpacity>
-      <View style={styles.dividerView}>
-        <Divider />
-        <Text style={{color: "#c1c1c1"}}>ou</Text>
-        <Divider />
-      </View>
       <View style={{flexDirection: "row", gap: 3}}>
         <Text>Não possui conta?</Text>
         <TouchableOpacity onPress={() => router.navigate("/register")}>
@@ -84,13 +73,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center"
   },
-  background: {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    top: 0,
-    bottom: 0,
-  },
   logoView: {
     alignItems: "center",
     marginBottom: 20
@@ -107,15 +89,6 @@ const styles = StyleSheet.create({
     gap: 10,
     marginBottom: 30,
   },
-  input: {
-    height: 40,
-    padding: 10,
-    width: "100%",
-    borderStyle: "solid",
-    borderColor: "#f0b40fff",
-    borderWidth: 1,
-    borderRadius: 8
-  },
   loginButton: {
     width: 80,
     alignItems: "center",
@@ -124,10 +97,13 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     marginBottom: 20
   },
-  dividerView: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    marginVertical: 20
+  input: {
+    height: 40,
+    padding: 10,
+    width: "100%",
+    borderStyle: "solid",
+    borderColor: "#f0b40fff",
+    borderWidth: 1,
+    borderRadius: 8
   }
 });
