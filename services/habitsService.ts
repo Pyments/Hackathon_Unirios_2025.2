@@ -13,20 +13,20 @@ export const createUserHabit = async (habit: Habit): Promise<Habit> => {
 };
 
 export const getUserHabits = async (userId: string): Promise<Habit[]> => {
-  const habitsRef = collection(db, FIREBASE_COLLECTIONS.HABITS);
+  const habitsRef = collection(db, FIREBASE_COLLECTIONS.USERS, userId!, FIREBASE_COLLECTIONS.HABITS);
   const q = query(
     habitsRef,
-    where("userId", "==", userId),
+    where("createdBy", "==", userId),
     orderBy("createdAt", "desc")
   );
-  
+  // console.log(userId);
   const querySnapshot = await getDocs(q);
   const habits: Habit[] = [];
   
   querySnapshot.forEach((doc) => {
     habits.push(doc.data() as Habit);
   });
-  
+  // console.log("habitos do user", habits);
   return habits;
 };
 
