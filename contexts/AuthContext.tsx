@@ -1,7 +1,7 @@
 import { auth } from "@/FirebaseConfig";
 import { User, onAuthStateChanged } from "firebase/auth";
 import React, { createContext, useContext, useEffect, useState } from "react";
-import { logoutWithNavigation } from "@/services/auth";
+import { logoutWithNavigation } from "@/services/authService";
 
 interface AuthContextType {
   user: User | null;

@@ -6,6 +6,7 @@ export interface User{
   email: string;
   createdAt: string;
   groups: string[];
+  streak?: number;
 }
 
 export interface UserHabit extends Habit {
