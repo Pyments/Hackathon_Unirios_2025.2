@@ -25,7 +25,9 @@ export const db = getFirestore(app);
 // Firebase collections constants
 export const FIREBASE_COLLECTIONS = {
   USERS: "users",
-  // Add more collections as needed
+  GROUPS: "groups",
+  HABITS: "habits",
+  CHECKINS: "checkIns",
 } as const;
 
 export default firebaseConfig;

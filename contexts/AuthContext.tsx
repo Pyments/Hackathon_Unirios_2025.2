@@ -1,13 +1,8 @@
+import { auth } from '@/lib/firebase';
+import { createUserDocument, getUserData, signIn, signOut, signUp } from '@/services/auth';
+import { User } from '@/types/User';
+import { User as FirebaseUser, onAuthStateChanged } from 'firebase/auth';
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { 
-  createUserWithEmailAndPassword,
-  signInWithEmailAndPassword,
-  signOut as firebaseSignOut,
-  onAuthStateChanged,
-  User
-} from 'firebase/auth';
-import { doc, setDoc } from 'firebase/firestore';
-import { auth, db, FIREBASE_COLLECTIONS } from '@/lib/firebase';
 
 interface AuthContextType {
   user: User | null;
@@ -32,41 +27,49 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      setUser(user);
-      setLoading(false);
+    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser: FirebaseUser | null) => {
+      try {
+        if (firebaseUser) {
+          const userData = await getUserData(firebaseUser);
+          if (userData) {
+            setUser(userData);
+          } else {
+            const newUser = await createUserDocument(firebaseUser);
+            setUser(newUser);
+          }
+        } else {
+          setUser(null);
+        }
+      } catch (error) {
+        console.error("Error in onAuthStateChanged:", error);
+        setUser(null);
+      } finally {
+        setLoading(false);
+      }
     });
 
     return unsubscribe;
   }, []);
 
-  const signIn = async (email: string, password: string) => {
+  const handleSignIn = async (email: string, password: string) => {
     try {
-      await signInWithEmailAndPassword(auth, email, password);
+      await signIn(email, password);
     } catch (error) {
       throw error;
     }
   };
 
-  const signUp = async (email: string, password: string) => {
+  const handleSignUp = async (email: string, password: string) => {
     try {
-      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-      
-      if (userCredential.user) {
-        await setDoc(doc(db, FIREBASE_COLLECTIONS.USERS, userCredential.user.uid), {
-          email: userCredential.user.email,
-          createdAt: new Date().toISOString(),
-          displayName: userCredential.user.displayName || null,
-        });
-      }
+      await signUp(email, password);
     } catch (error) {
       throw error;
     }
   };
 
-  const signOut = async () => {
+  const handleSignOut = async () => {
     try {
-      await firebaseSignOut(auth);
+      await signOut();
     } catch (error) {
       throw error;
     }
@@ -75,9 +78,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const value = {
     user,
     loading,
-    signIn,
-    signUp,
-    signOut,
+    signIn: handleSignIn,
+    signUp: handleSignUp,
+    signOut: handleSignOut,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
