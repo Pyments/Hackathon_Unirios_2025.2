@@ -1,9 +1,9 @@
-import { initializeApp, getApps, FirebaseApp } from "@firebase/app";
+import { FirebaseApp, getApps, initializeApp } from "@firebase/app";
 import {
   Auth,
   getAuth,
-  initializeAuth,
   getReactNativePersistence,
+  initializeAuth,
 } from "@firebase/auth";
 import {
   Firestore,
@@ -39,4 +39,11 @@ if (getApps().length === 0) {
   db = getFirestore(app);
 }
 
-export { app, auth, db };
+const FIREBASE_COLLECTIONS = {
+  USERS: "users",
+  GROUPS: "groups",
+  HABITS: "habits",
+  CHECKINS: "checkIns",
+} as const;
+
+export { app, auth, db, FIREBASE_COLLECTIONS };
