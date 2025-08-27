@@ -13,7 +13,7 @@ import {
   TouchableOpacity,
 } from "react-native";
 import Background from "@/components/Background";
-import { Divider } from "react-native-paper";
+import PasswordInput from "@/components/PasswordInput";
 
 export default function LoginPage() {
   const [email, setEmail] = useState<string>("");
@@ -106,16 +106,17 @@ export default function LoginPage() {
         </View>
 
         <View style={styles.inputContainer}>
-          <TextInput
-            inputMode="text"
-            placeholder="Digite sua Senha"
-            style={[styles.input, passwordError ? styles.inputError : null]}
-            value={password}
-            onChangeText={(value) => {
+          <PasswordInput
+            password={password}
+            setPassword={(value: string) => {
               setPassword(value);
               if (passwordError) setPasswordError("");
             }}
-            secureTextEntry
+            inputStyles={[
+              styles.input,
+              passwordError ? styles.inputError : null,
+            ]}
+            placeholder="Repita sua Senha"
             editable={!loading}
           />
           {passwordError ? (
@@ -130,7 +131,8 @@ export default function LoginPage() {
           loading ? styles.loginButtonDisabled : null,
         ]}
         activeOpacity={0.5}
-        onPress={handleLogin}
+        // onPress={handleLogin}
+        onPress={() => router.navigate("/(tabs)/activity")}
         disabled={loading}
       >
         <Text style={styles.loginButtonText}>
