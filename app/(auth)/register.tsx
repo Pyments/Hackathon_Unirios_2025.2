@@ -13,7 +13,7 @@ import {
 import { useState } from "react";
 import Background from "@/components/Background";
 import PasswordInput from "@/components/PasswordInput";
-import { signUp } from "@/services/auth";
+import { signUp } from "@/services/authService";
 
 export default function RegisterPage() {
   const [email, setEmail] = useState<string>("");

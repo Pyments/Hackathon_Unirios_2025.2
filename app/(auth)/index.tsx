@@ -140,8 +140,7 @@ export default function LoginPage() {
           loading ? styles.loginButtonDisabled : null,
         ]}
         activeOpacity={0.5}
-        // onPress={handleLogin}
-        onPress={() => router.navigate("/(tabs)/activity")}
+        onPress={handleLogin}
         disabled={loading}
       >
         <Text style={styles.loginButtonText}>
