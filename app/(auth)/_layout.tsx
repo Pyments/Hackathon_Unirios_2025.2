@@ -1,23 +1,19 @@
-import { Tabs } from 'expo-router';
-import React from 'react';
-import { StatusBar } from 'react-native';
+import { Stack } from "expo-router";
+import React from "react";
+import { StatusBar } from "react-native";
 
-export default function TabLayout() {
+export default function AuthLayout() {
   return (
     <>
-        <StatusBar backgroundColor={"#c58816ff"}/>
-        <Tabs
+      <StatusBar backgroundColor={"#c58816ff"} />
+      <Stack
         screenOptions={{
-            headerShown: false,
-            tabBarStyle: { display: "none" }
-        }}>
-        <Tabs.Screen
-            name="login"
-        />
-        <Tabs.Screen
-            name="register"
-        />
-        </Tabs>
+          headerShown: false,
+        }}
+      >
+        <Stack.Screen name="login" />
+        <Stack.Screen name="register" />
+      </Stack>
     </>
   );
 }

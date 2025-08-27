@@ -1,6 +1,6 @@
 import { Stack } from "expo-router";
 import React from "react";
-// import { useColorScheme } from "@/hooks/useColorScheme";
+//import { useColorScheme } from "@/hooks/useColorScheme";
 
 export default function TabLayout() {
   // const colorScheme = useColorScheme();
@@ -8,7 +8,7 @@ export default function TabLayout() {
   return (
     <Stack
       screenOptions={{
-        headerShown: false,
+        headerShown: true,
       }}
     >
       <Stack.Screen

@@ -1,8 +1,15 @@
-import { auth } from '@/lib/firebase';
-import { createUserDocument, getUserData, signIn, signOut, signUp } from '@/services/auth';
-import { User } from '@/types/User';
-import { User as FirebaseUser, onAuthStateChanged } from 'firebase/auth';
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import { auth } from "@/lib/firebase";
+import {
+  signIn,
+  signUp,
+  signOut,
+  getUserData,
+  createUserDocument,
+} from "@/services/auth";
+import { User } from "@/types/User";
+import { User as FirebaseUser, onAuthStateChanged } from "firebase/auth";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import React, { createContext, useContext, useEffect, useState } from "react";
 
 interface AuthContextType {
   user: User | null;
@@ -17,60 +24,85 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (context === undefined) {
-    throw new Error('useAuth must be used within an AuthProvider');
+    throw new Error("useAuth must be used within an AuthProvider");
   }
   return context;
 };
 
-export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
+  children,
+}) => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser: FirebaseUser | null) => {
-      try {
-        if (firebaseUser) {
-          const userData = await getUserData(firebaseUser);
-          if (userData) {
-            setUser(userData);
-          } else {
-            const newUser = await createUserDocument(firebaseUser);
-            setUser(newUser);
-          }
-        } else {
-          setUser(null);
-        }
-      } catch (error) {
-        console.error("Error in onAuthStateChanged:", error);
-        setUser(null);
-      } finally {
-        setLoading(false);
-      }
-    });
+    const loadingTimeout = setTimeout(() => {
+      setLoading(false);
+    }, 10000);
+    const unsubscribe = onAuthStateChanged(
+      auth,
+      async (firebaseUser: FirebaseUser | null) => {
+        clearTimeout(loadingTimeout);
 
-    return unsubscribe;
+        try {
+          if (firebaseUser) {
+            const userData = await getUserData(firebaseUser);
+            if (userData) {
+              setUser(userData);
+              await AsyncStorage.setItem("user", JSON.stringify(userData));
+            } else {
+              const newUser = await createUserDocument(firebaseUser);
+              setUser(newUser);
+              await AsyncStorage.setItem("user", JSON.stringify(newUser));
+            }
+          } else {
+            setUser(null);
+            await AsyncStorage.removeItem("user");
+          }
+        } catch (error) {
+          console.error(error);
+          setUser(null);
+          await AsyncStorage.removeItem("user");
+        } finally {
+          setLoading(false);
+        }
+      }
+    );
+
+    return () => {
+      clearTimeout(loadingTimeout);
+      unsubscribe();
+    };
   }, []);
 
   const handleSignIn = async (email: string, password: string) => {
     try {
+      setLoading(true);
       await signIn(email, password);
     } catch (error) {
+      setLoading(false);
       throw error;
     }
   };
 
   const handleSignUp = async (email: string, password: string) => {
     try {
+      setLoading(true);
       await signUp(email, password);
     } catch (error) {
+      console.error(error);
+      setLoading(false);
       throw error;
     }
   };
 
   const handleSignOut = async () => {
     try {
+      setLoading(true);
       await signOut();
     } catch (error) {
+      console.error(error);
+      setLoading(false);
       throw error;
     }
   };
