@@ -4,8 +4,12 @@ import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, orderBy, query, se
 import { markDailyStreak } from "./userService";
 
 export const createUserHabit = async (habit: Habit): Promise<Habit> => {
-  await setDoc(doc(db, FIREBASE_COLLECTIONS.HABITS, habit.habitId), habit);
-  return habit;
+  const habitRef = doc(collection(db, FIREBASE_COLLECTIONS.USERS, habit.createdBy!, FIREBASE_COLLECTIONS.HABITS));
+  await setDoc(habitRef, {
+    ...habit,
+    habitId: habitRef.id
+  });
+  return {...habit, habitId: habitRef.id};
 };
 
 export const getUserHabits = async (userId: string): Promise<Habit[]> => {

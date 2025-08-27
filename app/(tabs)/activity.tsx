@@ -1,7 +1,10 @@
 import { useState } from "react";
 import { Image, StyleSheet, View, TouchableOpacity, ScrollView } from "react-native";
-import { Card, MD3Theme, Text, useTheme } from "react-native-paper";
+import { Card, MD3Theme, Text, useTheme, FAB, Modal, TextInput, Button } from "react-native-paper";
 import Animated, { FadeInDown } from "react-native-reanimated";
+import { createUserHabit } from "@/services/habitsService";
+import { Habit } from "@/types/Habit";
+import { auth } from "@/FirebaseConfig";
 
 type PresetComponentProps = {
   name: string,
@@ -48,6 +51,9 @@ const PresetComponent = ({name, description, image, type, scoreValue,creationTim
 }
 
 export default function ActivityScreen() {
+  const [activityName, setActivityName] = useState("");
+  const [activityDescription, setActivityDescription] = useState("");
+  const [activityTimesPerDay, setActivityTimesPerDay] = useState<string>("1");
   const [visible, setVisible] = useState(false);
   const theme = useTheme();
   const showModal = () => setVisible(true);
@@ -232,14 +238,49 @@ export default function ActivityScreen() {
          />
       </ScrollView>
       </Animated.View>
-        {/* <FAB icon={"plus"} style={styles.fab} onPress={showModal} />
+        <FAB icon={"plus"} style={styles.fab} onPress={showModal} />
         <Modal visible={visible} onDismiss={hideModal} contentContainerStyle={[styles.modal, {backgroundColor: theme.colors.surfaceVariant}]}>
           <Text style={styles.modalTitle}>Nova Atividade</Text>
           <TextInput
             style={styles.input}
             placeholder={"Nome da Atividade"}
+            value={activityName}
+            onChangeText={text => setActivityName(text)}
           />
-        </Modal> */}
+          <TextInput
+            style={styles.input}
+            placeholder={"Descrição"}
+            value={activityDescription}
+            onChangeText={text => setActivityDescription(text)}
+          />
+          <TextInput
+            style={styles.input}
+            placeholder={"Vezes ao Dia"}
+            value={activityTimesPerDay}
+            keyboardType="numeric"
+            onChangeText={setActivityTimesPerDay}
+            
+          />
+          <TouchableOpacity 
+          style={[styles.saveButton, {backgroundColor: theme.colors.primary}]}
+          onPress={ async () => {
+            const userHabit:Habit = {
+              title: activityName,
+              description: activityDescription,
+              timesPerDay: parseInt(activityTimesPerDay || "0", 10),
+              createdAt: String(new Date().getDate()),
+              createdBy: auth.currentUser?.uid ?? "annonymous"
+            };
+            console.log(userHabit);
+            try{
+              await createUserHabit(userHabit);
+            } catch(error){
+              console.error("error", error);
+            }
+            setVisible(false);
+          }}
+          ><Text>Salvar</Text></TouchableOpacity>
+        </Modal>
     </View>
   );
 }
@@ -285,7 +326,8 @@ const styles = StyleSheet.create({
     padding: 20,
     borderRadius: 8,
     width: "90%",
-    alignSelf: "center"
+    alignSelf: "center",
+    gap: 8
   },
   modalTitle: {
     fontSize: 24,
@@ -299,5 +341,10 @@ const styles = StyleSheet.create({
     borderColor: "#f0b40fff",
     borderWidth: 1,
     borderRadius: 8,
+  },
+  saveButton: {
+    padding: 10,
+    alignSelf: "center",
+    borderRadius: 8
   }
 });
