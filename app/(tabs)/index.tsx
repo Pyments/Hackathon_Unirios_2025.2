@@ -13,6 +13,7 @@ import Animated, {
   interpolate,
   Extrapolation,
 } from "react-native-reanimated";
+import Fire from "../../assets/images/fire";
 
 const AnimatedCard = Animated.createAnimatedComponent(Card);
 const AnimatedSurface = Animated.createAnimatedComponent(Surface);
@@ -37,7 +38,7 @@ export default function HomeScreen() {
     const scale = interpolate(
       streakPulse.value,
       [0, 1],
-      [1, 1.1],
+      [1, 1.15],
       Extrapolation.CLAMP
     );
 
@@ -72,9 +73,7 @@ export default function HomeScreen() {
           elevation={2}
         >
           <Animated.View style={streakAnimatedStyle}>
-            <Text style={[styles.streakIcon, { color: theme.colors.primary }]}>
-              🔥
-            </Text>
+            <Fire width={42} height={42} />
           </Animated.View>
         </AnimatedSurface>
 
@@ -92,7 +91,7 @@ export default function HomeScreen() {
                 { color: theme.colors.onSecondaryContainer },
               ]}
             >
-              Score
+              Pontos
             </Text>
             <Text
               style={[styles.scoreValue, { color: theme.colors.secondary }]}
@@ -207,6 +206,7 @@ const styles = StyleSheet.create({
     fontSize: 32,
   },
   scoreContainer: {
+    height: 80,
     minWidth: 120,
     borderRadius: 8,
     paddingVertical: 16,
@@ -215,11 +215,11 @@ const styles = StyleSheet.create({
   },
   scoreLabel: {
     fontSize: 14,
-    marginBottom: 4,
+    marginBottom: 2,
     fontWeight: "600",
   },
   scoreValue: {
-    fontSize: 24,
+    fontSize: 20,
     fontWeight: "bold",
   },
   streakMessageContainer: {

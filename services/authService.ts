@@ -1,4 +1,4 @@
-import { auth, db } from "@/FirebaseConfig";
+import { auth, db, FIREBASE_COLLECTIONS } from "@/FirebaseConfig";
 import { User } from "@/types/User";
 import {
   createUserWithEmailAndPassword,
@@ -7,13 +7,6 @@ import {
   signInWithEmailAndPassword,
 } from "firebase/auth";
 import { doc, getDoc, setDoc } from "firebase/firestore";
-
-export const FIREBASE_COLLECTIONS = {
-  USERS: "users",
-  GROUPS: "groups",
-  HABITS: "habits",
-  CHECKINS: "checkIns",
-} as const;
 
 export const createUserDocument = async (
   firebaseUser: FirebaseUser
