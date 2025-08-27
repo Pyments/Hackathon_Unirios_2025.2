@@ -12,9 +12,8 @@ import {
   View,
 } from "react-native";
 import { useState } from "react";
-import PasswordInput from "@/components/PasswordInput";
 import Background from "@/components/Background";
-import { Divider } from "react-native-paper";
+import PasswordInput from "@/components/PasswordInput";
 
 export default function RegisterPage() {
   const [email, setEmail] = useState<string>("");
@@ -109,16 +108,17 @@ export default function RegisterPage() {
         </View>
 
         <View style={styles.inputContainer}>
-          <TextInput
-            inputMode="text"
-            placeholder="Digite sua Senha"
-            style={[styles.input, passwordError ? styles.inputError : null]}
-            value={password}
-            onChangeText={(value) => {
+          <PasswordInput
+            password={password}
+            setPassword={(value: string) => {
               setPassword(value);
               if (passwordError) setPasswordError("");
             }}
-            secureTextEntry
+            inputStyles={[
+              styles.input,
+              passwordError ? styles.inputError : null,
+            ]}
+            placeholder="Digite sua Senha"
             editable={!loading}
           />
           {passwordError ? (
@@ -127,44 +127,23 @@ export default function RegisterPage() {
         </View>
 
         <View style={styles.inputContainer}>
-          <TextInput
-            inputMode="text"
-            placeholder="Repita sua Senha"
-            style={[
-              styles.input,
-              confirmPasswordError ? styles.inputError : null,
-            ]}
-            value={confirmPassword}
-            onChangeText={(value) => {
+          <PasswordInput
+            password={confirmPassword}
+            setPassword={(value: string) => {
               setConfirmPassword(value);
               if (confirmPasswordError) setConfirmPasswordError("");
             }}
-            secureTextEntry
+            inputStyles={[
+              styles.input,
+              confirmPasswordError ? styles.inputError : null,
+            ]}
+            placeholder="Repita sua Senha"
             editable={!loading}
           />
           {confirmPasswordError ? (
             <Text style={styles.errorText}>{confirmPasswordError}</Text>
           ) : null}
         </View>
-        <TextInput
-          style={styles.input}
-          inputMode="email"
-          placeholder="Digite seu E-mail"
-          autoComplete="email"
-          enterKeyHint="next"
-          value={email}
-          onChangeText={setEmail}
-        />
-        <PasswordInput
-          password={password}
-          setPassword={setPassword}
-          inputStyles={styles.input}
-        />
-        <PasswordInput
-          password={confirmPassword}
-          setPassword={setConfirmPassword}
-          inputStyles={styles.input}
-        />
       </View>
 
       <TouchableOpacity
@@ -180,11 +159,7 @@ export default function RegisterPage() {
           {loading ? "Registrando..." : "Registrar-se"}
         </Text>
       </TouchableOpacity>
-      <View style={styles.dividerView}>
-        <Divider />
-        <Text style={{ color: "#c1c1c1" }}>ou</Text>
-        <Divider />
-      </View>
+      <View style={styles.dividerView}></View>
       <View style={{ flexDirection: "row", gap: 3 }}>
         <Text>Já possui conta?</Text>
         <TouchableOpacity onPress={() => router.navigate("/login")}>

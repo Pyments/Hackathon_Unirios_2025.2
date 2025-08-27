@@ -137,11 +137,7 @@ export default function LoginPage() {
           {loading ? "Entrando..." : "Login"}
         </Text>
       </TouchableOpacity>
-      <View style={styles.dividerView}>
-        <Divider />
-        <Text style={{ color: "#c1c1c1" }}>ou</Text>
-        <Divider />
-      </View>
+      <View style={styles.dividerView}></View>
       <View style={{ flexDirection: "row", gap: 3 }}>
         <Text>Não possui conta?</Text>
         <TouchableOpacity onPress={() => router.navigate("/register")}>
