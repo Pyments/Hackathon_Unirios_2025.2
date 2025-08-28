@@ -344,7 +344,7 @@ export default function BadgesScreen() {
                           borderColor: badge.color + "40",
                         },
                       ]}
-                      elevation={3}
+                      elevation={0}
                     >
                       <Text style={[styles.badgeIcon, { fontSize: 40 }]}>
                         {badge.icon}
