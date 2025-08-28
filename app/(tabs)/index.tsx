@@ -1,10 +1,9 @@
-import { getUserHabits } from "@/services/habitsService";
+import React, { useCallback, useEffect, useState } from "react";
+import { View, StyleSheet, ScrollView, TouchableOpacity } from "react-native";
+import { Text, Card, Surface, useTheme, Modal, TextInput } from "react-native-paper";
 import { Habit } from "@/types/Habit";
 import { useFocusEffect } from "@react-navigation/native";
 import { getAuth } from "firebase/auth";
-import React, { useCallback, useEffect, useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
-import { Card, Surface, Text, useTheme } from "react-native-paper";
 import Animated, {
   Extrapolation,
   FadeInDown,
@@ -17,6 +16,7 @@ import Animated, {
   withSequence,
   withSpring,
 } from "react-native-reanimated";
+import { getUserHabits, markHabitCompleted } from "@/services/habitsService";
 import Fire from "../../assets/images/fire";
 
 const AnimatedCard = Animated.createAnimatedComponent(Card);
@@ -25,9 +25,22 @@ const AnimatedSurface = Animated.createAnimatedComponent(Surface);
 export default function HomeScreen() {
   const [habits, setHabits] = useState<Habit[]>([]);
   const [loading, setLoading] = useState(true);
+  const [modalVisible, setModalVisible] = useState<boolean>(false);
+  const [modalData, setModalData] = useState({
+    habitId: "",
+    title: "",
+    description: "",
+    timesPerDay: 0,
+    commentary: "",
+    markAsComplete : false
+  });
+  const auth = getAuth();
   const theme = useTheme();
 
   const streakPulse = useSharedValue(0);
+
+  const showModal = () => setModalVisible(true);
+  const hideModal = () => setModalVisible(false);
 
   useEffect(() => {
     streakPulse.value = withRepeat(
@@ -57,7 +70,7 @@ export default function HomeScreen() {
     useCallback(() => {
       const fetchHabits = async () => {
         try {
-          const auth = getAuth();
+          // const auth = getAuth();
           const userId = auth.currentUser?.uid;
           if (!userId) return;
 
@@ -73,14 +86,6 @@ export default function HomeScreen() {
       fetchHabits();
     }, [])
   );
-
-  // const activities = [
-  //   { id: 1, title: "Atividade 01", completed: true },
-  //   { id: 2, title: "Atividade 02", completed: false },
-  //   { id: 3, title: "Atividade 03", completed: false },
-  //   { id: 4, title: "Atividade 04", completed: false },
-  //   { id: 5, title: "Atividade 05", completed: false },
-  // ];
 
   console.log(habits);
   return (
@@ -166,47 +171,107 @@ export default function HomeScreen() {
               onPress={() => {}}
               mode="outlined"
             >
-              <Card.Content style={styles.activityContent}>
-                <View style={styles.activityRow}>
-                  <View style={styles.activityTitleContainer}>
-                    <Text
-                      style={[
-                        styles.activityTitle,
-                        {
-                          // color: activity.completed
-                          //   ? theme.colors.onPrimaryContainer
-                          //   : theme.colors.onSurfaceVariant,
-                          color: theme.colors.onSurfaceVariant,
-                        },
-                      ]}
-                    >
-                      {habit.title}
-                    </Text>
-                    <Text>Usuário / detalhe</Text>
-                  </View>
-                  <View style={styles.activityCardInfo}>
-                    <Text>13:22</Text>
-                    {/* {habit.completed ? (
-                      <Animated.Text
-                        entering={FadeInDown.delay(200 + index * 100)}
+              <TouchableOpacity onPress={() => {
+                showModal();
+                setModalData({...modalData, habitId: habit.habitId!, title: habit.title, description: habit.description!, timesPerDay: habit.timesPerDay })
+              }}>
+                <Card.Content style={styles.activityContent}>
+                  <View style={styles.activityRow}>
+                    <View style={styles.activityTitleContainer}>
+                      <Text
                         style={[
-                          styles.completedIcon,
-                          { color: theme.colors.primary },
+                          styles.activityTitle,
+                          {
+                            // color: activity.completed
+                            //   ? theme.colors.onPrimaryContainer
+                            //   : theme.colors.onSurfaceVariant,
+                            color: theme.colors.onSurfaceVariant
+                          },
                         ]}
                       >
-                        ✓
-                      </Animated.Text>
-                    ) : (
-                      <View style={{ width: 20 }}></View>
-                    )} */}
+                        {habit.title}
+                      </Text>
+                      <Text>Usuário / detalhe</Text>
+                    </View>
+                    <View style={styles.activityCardInfo}>
+                      <Text>13:22</Text>
+                      {/* {habit.completed ? (
+                        <Animated.Text
+                          entering={FadeInDown.delay(200 + index * 100)}
+                          style={[
+                            styles.completedIcon,
+                            { color: theme.colors.primary },
+                          ]}
+                        >
+                          ✓
+                        </Animated.Text>
+                      ) : (
+                        <View style={{ width: 20 }}></View>
+                      )} */}
+                    </View>
                   </View>
-                </View>
-              </Card.Content>
+                </Card.Content>
+              </TouchableOpacity>
             </AnimatedCard>
           </Animated.View>
         ))}
       </View>
       <View style={styles.bottomSpacing} />
+      <Modal visible={modalVisible} onDismiss={hideModal} contentContainerStyle={[styles.modal, {backgroundColor: theme.colors.surfaceVariant}]}>
+          <Text style={styles.modalTitle}>{modalData.title}</Text>
+          
+          {/* <TextInput
+            style={styles.input}
+            placeholder={"Nome da Atividade"}
+            value={modalData.title}
+            readOnly
+          /> */}
+          <View style={styles.inputView}>
+            <Text>Descrição</Text>
+            <TextInput
+              style={styles.input}
+              placeholder={"Descrição"}
+              value={modalData.description}
+              mode="outlined"
+              readOnly
+            />
+          </View>
+          <View>
+            <Text>Vezes ao dia</Text>
+            <TextInput
+              style={styles.input}
+              placeholder={"Vezes ao Dia"}
+              keyboardType="numeric"
+              value={modalData.timesPerDay.toString()}
+              readOnly
+              mode="outlined"
+            />
+          </View>
+          <View>
+            <Text>Comentário</Text>
+            <TextInput
+              style={styles.input}
+              placeholder={"Comente sobre essa atividade"}
+              value={modalData.commentary}
+              mode="outlined"
+              onChangeText={text => setModalData({...modalData, commentary: text})}
+            />
+          </View>
+          <TouchableOpacity 
+          style={[styles.doneButton, {backgroundColor: theme.colors.primary}]}
+          onPress={() => {
+            try{
+              markHabitCompleted(auth?.currentUser?.uid!, modalData.habitId)
+              console.log("foi!");
+            }catch(error){
+              console.error(error)
+              }
+            }
+          }
+          >
+            <Text>Concluir</Text>
+          </TouchableOpacity>
+        </Modal>
     </ScrollView>
   );
 }
@@ -315,4 +380,34 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     marginBottom: 16,
   },
+  modal: {
+    padding: 20,
+    borderRadius: 12,
+    width: "90%",
+    alignSelf: "center",
+    gap: 16,
+    position: "absolute",
+    top: 100
+  },
+  input: {
+    height: 40,
+    padding: 10,
+    width: "100%",
+    // borderColor: "#f0b40fff",
+    borderWidth: 1,
+    borderRadius: 8,
+  },
+  modalTitle: {
+    fontSize: 22,
+    textAlign: "center",
+    fontWeight: "bold"
+  },
+  inputView: {
+    alignContent: "center"
+  },
+  doneButton: {
+    padding: 10,
+    alignSelf: "center",
+    borderRadius: 8
+  }
 });
