@@ -1,12 +1,12 @@
+import { router } from "expo-router";
 import React from "react";
-import { View, StyleSheet, ScrollView } from "react-native";
-import { Text, Surface, useTheme, Avatar, Button } from "react-native-paper";
+import { ScrollView, StyleSheet, View } from "react-native";
+import { Avatar, Button, Surface, Text, useTheme } from "react-native-paper";
 import Animated, {
   FadeInDown,
   FadeInUp,
   SlideInRight,
 } from "react-native-reanimated";
-import { router } from "expo-router";
 
 const AnimatedSurface = Animated.createAnimatedComponent(Surface);
 
@@ -14,11 +14,11 @@ export default function ProfileScreen() {
   const theme = useTheme();
 
   const user = {
-    name: "Josefa Silva",
-    email: "josefa.silva@email.com",
+    name: "Eduardo Silva Pimenta 🩴",
+    email: "edu.pimenta@gmail.com",
     avatar: "",
     location: "Paulo Afonso, BA",
-    bio: "Apaixonada por bem-estar e mindfulness. Sempre em busca de equilíbrio entre trabalho e vida pessoal.",
+    bio: "Apaixonado por bem-estar e flip flops 🩴🩴. Sempre em busca de equilíbrio entre trabalho e vida pessoal.",
   };
 
   const stats = [

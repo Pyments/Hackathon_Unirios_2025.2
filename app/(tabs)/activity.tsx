@@ -276,6 +276,8 @@ export default function ActivityScreen() {
               description: activityDescription,
               timesPerDay: parseInt(activityTimesPerDay || "0", 10),
               createdAt: new Date().toISOString(),
+              completed: false,
+              completedAt: ""
             };
             try{
               await createUserHabit(auth.currentUser?.uid!, userHabit);

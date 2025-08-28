@@ -78,7 +78,7 @@ export default function HomeScreen() {
 
           const [userHabits, userData] = await Promise.all([
             getUserHabits(userId),
-            getUserData(auth.currentUser),
+            getUserData(auth.currentUser!),
           ]);
 
           setHabits(userHabits);
@@ -102,6 +102,12 @@ export default function HomeScreen() {
       minute: "2-digit",
     });
   };
+
+  const fetchUserData = async () => {
+      if (!auth.currentUser) return;
+      const userData = await getUserData(auth.currentUser);
+      setUserStreak(userData?.streak || 0);
+    };
 
   console.log(habits);
   return (
@@ -286,6 +292,10 @@ export default function HomeScreen() {
                   setHabits(habits.map(habit => 
                     habit.habitId === modalData.habitId ? updatedHabit : habit
                   ));
+                  // Add this line to update the streak
+                  if (updatedHabit.completed) {
+                    await fetchUserData();
+                  }
                   hideModal();
                 } catch (error: any) {
                   alert(error.message);
