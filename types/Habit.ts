@@ -1,8 +1,9 @@
 export interface Habit {
-  habitId: string;
+  habitId?: string;
   title: string;
   description?: string;
   timesPerDay: number;
   createdAt: string;
-  createdBy?: string;
+  completed?: boolean;
+  completedAt?: string;
 }

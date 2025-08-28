@@ -1,22 +1,23 @@
-import React, { useEffect, useState } from "react";
-import { View, StyleSheet, ScrollView } from "react-native";
-import { Text, Card, Surface, useTheme } from "react-native-paper";
+import { getUserHabits } from "@/services/habitsService";
+import { Habit } from "@/types/Habit";
+import { useFocusEffect } from "@react-navigation/native";
+import { getAuth } from "firebase/auth";
+import React, { useCallback, useEffect, useState } from "react";
+import { ScrollView, StyleSheet, View } from "react-native";
+import { Card, Surface, Text, useTheme } from "react-native-paper";
 import Animated, {
+  Extrapolation,
   FadeInDown,
   FadeInUp,
+  interpolate,
   SlideInRight,
-  useSharedValue,
   useAnimatedStyle,
-  withSpring,
+  useSharedValue,
   withRepeat,
   withSequence,
-  interpolate,
-  Extrapolation,
+  withSpring,
 } from "react-native-reanimated";
-import { getUserHabits } from "@/services/habitsService";
 import Fire from "../../assets/images/fire";
-import { Habit } from "@/types/Habit";
-import { getAuth } from "firebase/auth";
 
 const AnimatedCard = Animated.createAnimatedComponent(Card);
 const AnimatedSurface = Animated.createAnimatedComponent(Surface);
@@ -52,24 +53,26 @@ export default function HomeScreen() {
     };
   });
 
-  useEffect(() => {
-    const fetchHabits = async () => {
-      try {
-        const auth = getAuth();
-        const userId = auth.currentUser?.uid;
-        if (!userId) return;
+  useFocusEffect(
+    useCallback(() => {
+      const fetchHabits = async () => {
+        try {
+          const auth = getAuth();
+          const userId = auth.currentUser?.uid;
+          if (!userId) return;
 
-        const userHabits = await getUserHabits(userId);
-        setHabits(userHabits);
-      } catch (err) {
-        console.error("Erro ao carregar hábitos:", err);
-      } finally {
-        setLoading(false);
-      }
-    };
+          const userHabits = await getUserHabits(userId);
+          setHabits(userHabits);
+        } catch (err) {
+          console.error("Erro ao carregar hábitos:", err);
+        } finally {
+          setLoading(false);
+        }
+      };
 
-    fetchHabits();
-  }, []);
+      fetchHabits();
+    }, [])
+  );
 
   // const activities = [
   //   { id: 1, title: "Atividade 01", completed: true },
@@ -156,8 +159,8 @@ export default function HomeScreen() {
                   // borderColor: activity.completed
                   //   ? theme.colors.primary
                   //   : theme.colors.outline,
-                  backgroundColor:theme.colors.surfaceVariant,
-                  borderColor:theme.colors.outline,
+                  backgroundColor: theme.colors.surfaceVariant,
+                  borderColor: theme.colors.outline,
                 },
               ]}
               onPress={() => {}}
@@ -173,7 +176,7 @@ export default function HomeScreen() {
                           // color: activity.completed
                           //   ? theme.colors.onPrimaryContainer
                           //   : theme.colors.onSurfaceVariant,
-                          color: theme.colors.onSurfaceVariant
+                          color: theme.colors.onSurfaceVariant,
                         },
                       ]}
                     >

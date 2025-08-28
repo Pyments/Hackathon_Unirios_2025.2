@@ -1,10 +1,10 @@
-import { useState } from "react";
-import { Image, StyleSheet, View, TouchableOpacity, ScrollView } from "react-native";
-import { Card, MD3Theme, Text, useTheme, FAB, Modal, TextInput, Button } from "react-native-paper";
-import Animated, { FadeInDown } from "react-native-reanimated";
+import { auth } from "@/FirebaseConfig";
 import { createUserHabit } from "@/services/habitsService";
 import { Habit } from "@/types/Habit";
-import { auth } from "@/FirebaseConfig";
+import { useState } from "react";
+import { Image, ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
+import { Card, FAB, MD3Theme, Modal, Text, TextInput, useTheme } from "react-native-paper";
+import Animated, { FadeInDown } from "react-native-reanimated";
 
 type PresetComponentProps = {
   name: string,
@@ -268,12 +268,11 @@ export default function ActivityScreen() {
               title: activityName,
               description: activityDescription,
               timesPerDay: parseInt(activityTimesPerDay || "0", 10),
-              createdAt: String(new Date().getDate()),
-              createdBy: auth.currentUser?.uid ?? "annonymous"
+              createdAt: new Date().toISOString(),
             };
             console.log(userHabit);
             try{
-              await createUserHabit(userHabit);
+              await createUserHabit(auth.currentUser?.uid!, userHabit);
             } catch(error){
               console.error("error", error);
             }
