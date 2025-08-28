@@ -3,7 +3,7 @@ import { createUserHabit } from "@/services/habitsService";
 import { Habit } from "@/types/Habit";
 import { useState } from "react";
 import { Image, ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
-import { Card, FAB, MD3Theme, Modal, Text, TextInput, useTheme } from "react-native-paper";
+import { Card, FAB, MD3Theme, Modal, Snackbar, Text, TextInput, useTheme } from "react-native-paper";
 import Animated, { FadeInDown } from "react-native-reanimated";
 
 type PresetComponentProps = {
@@ -55,6 +55,7 @@ export default function ActivityScreen() {
   const [activityDescription, setActivityDescription] = useState("");
   const [activityTimesPerDay, setActivityTimesPerDay] = useState<string>("1");
   const [visible, setVisible] = useState(false);
+  const [snackbarVisible, setSnackbarVisible] = useState(false);
   const theme = useTheme();
   const showModal = () => setVisible(true);
   const hideModal = () => setVisible(false);
@@ -270,16 +271,27 @@ export default function ActivityScreen() {
               timesPerDay: parseInt(activityTimesPerDay || "0", 10),
               createdAt: new Date().toISOString(),
             };
-            console.log(userHabit);
             try{
               await createUserHabit(auth.currentUser?.uid!, userHabit);
+              setVisible(false);
+              setActivityName("");
+              setActivityDescription("");
+              setActivityTimesPerDay("1");
+              setSnackbarVisible(true);
             } catch(error){
               console.error("error", error);
             }
-            setVisible(false);
           }}
           ><Text>Salvar</Text></TouchableOpacity>
         </Modal>
+        <Snackbar
+          visible={snackbarVisible}
+          onDismiss={() => setSnackbarVisible(false)}
+          duration={3000}
+          style={{backgroundColor: theme.colors.primaryContainer}}
+        >
+          <Text style={{color: theme.colors.onPrimaryContainer}}>Hábito adicionado com sucesso!</Text>
+        </Snackbar>
     </View>
   );
 }

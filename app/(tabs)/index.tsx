@@ -214,7 +214,7 @@ export default function HomeScreen() {
                       >
                         {habit.title}
                       </Text>
-                      <Text>Usuário / detalhe</Text>
+                      {/* <Text>Usuário / detalhe</Text> */}
                     </View>
                     <View style={styles.activityCardInfo}>
                       <Text>{habit.completedAt ? formatTime(habit.completedAt) : ''}</Text>
