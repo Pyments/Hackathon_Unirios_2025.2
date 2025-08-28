@@ -40,12 +40,21 @@ export const deleteUserHabit = async (habitId: string): Promise<void> => {
   await deleteDoc(doc(db, FIREBASE_COLLECTIONS.HABITS, habitId));
 };
 
-export const markHabitCompleted = async (userId: string, habitId: string): Promise<void> => {
+export const markHabitCompleted = async (userId: string, habitId: string): Promise<Habit> => {
   try {
+    const habitData = await getUserHabitById(userId, habitId);
+    
+    if (!habitData) {
+      throw new Error("Hábito não encontrado");
+    }
+
+    if (habitData.completed) {
+      throw new Error("Hábito já foi concluído hoje");
+    }
+
     await checkInHabit(userId, habitId);
 
-    const habitData = await getUserHabitById(userId, habitId);
-    const timesPerDay = habitData?.timesPerDay || 1;
+    const timesPerDay = habitData.timesPerDay || 1;
 
     const today = new Date();
     const startOfDay = new Date(today.setHours(0, 0, 0, 0)).toISOString();
@@ -66,9 +75,18 @@ export const markHabitCompleted = async (userId: string, habitId: string): Promi
         completed: true,
         completedAt: new Date().toISOString()
       });
+      
+      return {
+        ...habitData,
+        completed: true,
+        completedAt: new Date().toISOString()
+      };
     }
+
+    return habitData;
   } catch (error) {
     console.error("Erro ao marcar hábito como concluído:", error);
+    throw error;
   }
 }
 

@@ -17,9 +17,15 @@ export const createUserDocument = async (
     name: firebaseUser.displayName || "",
     createdAt: new Date().toISOString(),
     groups: [],
+    streak: 0,
   };
-  await setDoc(doc(db, FIREBASE_COLLECTIONS.USERS, firebaseUser.uid), userData);
-  return userData;
+
+  try {
+    await setDoc(doc(db, FIREBASE_COLLECTIONS.USERS, firebaseUser.uid), userData);
+    return userData;
+  } catch (error) {
+    throw error;
+  }
 };
 
 export const getUserData = async (
@@ -40,15 +46,20 @@ export const signIn = async (email: string, password: string) => {
 };
 
 export const signUp = async (email: string, password: string) => {
-  const userCredential = await createUserWithEmailAndPassword(
-    auth,
-    email,
-    password
-  );
-  if (userCredential.user) {
-    await createUserDocument(userCredential.user);
+  try {
+    const userCredential = await createUserWithEmailAndPassword(
+      auth,
+      email,
+      password
+    );
+
+    if (userCredential.user) {
+      await createUserDocument(userCredential.user);
+    }
+    return userCredential;
+  } catch (error) {
+    throw error;
   }
-  return userCredential;
 };
 
 export const signOut = async () => {

@@ -1,9 +1,11 @@
-import React, { useCallback, useEffect, useState } from "react";
-import { View, StyleSheet, ScrollView, TouchableOpacity } from "react-native";
-import { Text, Card, Surface, useTheme, Modal, TextInput } from "react-native-paper";
+import { getUserData } from "@/services/authService";
+import { getUserHabits, markHabitCompleted } from "@/services/habitsService";
 import { Habit } from "@/types/Habit";
 import { useFocusEffect } from "@react-navigation/native";
 import { getAuth } from "firebase/auth";
+import React, { useCallback, useEffect, useState } from "react";
+import { ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
+import { Card, Modal, Surface, Text, TextInput, useTheme } from "react-native-paper";
 import Animated, {
   Extrapolation,
   FadeInDown,
@@ -16,7 +18,6 @@ import Animated, {
   withSequence,
   withSpring,
 } from "react-native-reanimated";
-import { getUserHabits, markHabitCompleted } from "@/services/habitsService";
 import Fire from "../../assets/images/fire";
 
 const AnimatedCard = Animated.createAnimatedComponent(Card);
@@ -32,9 +33,10 @@ export default function HomeScreen() {
     description: "",
     timesPerDay: 0,
     commentary: "",
-    markAsComplete : false
+    completed: false
   });
   const auth = getAuth();
+  const [userStreak, setUserStreak] = useState(0);
   const theme = useTheme();
 
   const streakPulse = useSharedValue(0);
@@ -68,24 +70,38 @@ export default function HomeScreen() {
 
   useFocusEffect(
     useCallback(() => {
-      const fetchHabits = async () => {
+      const fetchData = async () => {
         try {
           // const auth = getAuth();
           const userId = auth.currentUser?.uid;
           if (!userId) return;
 
-          const userHabits = await getUserHabits(userId);
+          const [userHabits, userData] = await Promise.all([
+            getUserHabits(userId),
+            getUserData(auth.currentUser),
+          ]);
+
           setHabits(userHabits);
+          setUserStreak(userData?.streak || 0);
         } catch (err) {
-          console.error("Erro ao carregar hábitos:", err);
+          console.error("Erro ao carregar dados:", err);
         } finally {
           setLoading(false);
         }
       };
 
-      fetchHabits();
+      fetchData();
     }, [])
   );
+
+  const formatTime = (dateString?: string) => {
+    if (!dateString) return "";
+    const date = new Date(dateString);
+    return date.toLocaleTimeString("pt-BR", {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  };
 
   console.log(habits);
   return (
@@ -145,27 +161,27 @@ export default function HomeScreen() {
           Você está com uma sequência de
         </Text>
         <Text style={[styles.streakDays, { color: theme.colors.primary }]}>
-          35 dias!
+          {userStreak} dias!
         </Text>
       </Animated.View>
       <View style={styles.activitiesContainer}>
         {habits.map((habit, index) => (
           <Animated.View
-            key={habit.habitId}
+            key={`habit-${habit.habitId}-${index}`} // Updated key to be unique
             entering={SlideInRight.delay(index * 100).springify()}
           >
             <AnimatedCard
               style={[
                 styles.activityCard,
                 {
-                  // backgroundColor: activity.completed
-                  //   ? theme.colors.primaryContainer
-                  //   : theme.colors.surfaceVariant,
-                  // borderColor: activity.completed
-                  //   ? theme.colors.primary
-                  //   : theme.colors.outline,
-                  backgroundColor: theme.colors.surfaceVariant,
-                  borderColor: theme.colors.outline,
+                  backgroundColor: habit.completed
+                    ? theme.colors.primaryContainer
+                    : theme.colors.surfaceVariant,
+                  borderColor: habit.completed
+                    ? theme.colors.primary
+                    : theme.colors.outline,
+                  // backgroundColor: theme.colors.surfaceVariant,
+                  // borderColor: theme.colors.outline,
                 },
               ]}
               onPress={() => {}}
@@ -173,7 +189,14 @@ export default function HomeScreen() {
             >
               <TouchableOpacity onPress={() => {
                 showModal();
-                setModalData({...modalData, habitId: habit.habitId!, title: habit.title, description: habit.description!, timesPerDay: habit.timesPerDay })
+                setModalData({
+                  ...modalData, 
+                  habitId: habit.habitId!, 
+                  title: habit.title, 
+                  description: habit.description!, 
+                  timesPerDay: habit.timesPerDay,
+                  completed: habit.completed || false
+                })
               }}>
                 <Card.Content style={styles.activityContent}>
                   <View style={styles.activityRow}>
@@ -182,10 +205,10 @@ export default function HomeScreen() {
                         style={[
                           styles.activityTitle,
                           {
-                            // color: activity.completed
-                            //   ? theme.colors.onPrimaryContainer
-                            //   : theme.colors.onSurfaceVariant,
-                            color: theme.colors.onSurfaceVariant
+                            color: habit.completed
+                              ? theme.colors.onPrimaryContainer
+                              : theme.colors.onSurfaceVariant,
+                            // color: theme.colors.onSurfaceVariant
                           },
                         ]}
                       >
@@ -194,8 +217,8 @@ export default function HomeScreen() {
                       <Text>Usuário / detalhe</Text>
                     </View>
                     <View style={styles.activityCardInfo}>
-                      <Text>13:22</Text>
-                      {/* {habit.completed ? (
+                      <Text>{habit.completedAt ? formatTime(habit.completedAt) : ''}</Text>
+                      {habit.completed && (
                         <Animated.Text
                           entering={FadeInDown.delay(200 + index * 100)}
                           style={[
@@ -205,9 +228,7 @@ export default function HomeScreen() {
                         >
                           ✓
                         </Animated.Text>
-                      ) : (
-                        <View style={{ width: 20 }}></View>
-                      )} */}
+                      )}
                     </View>
                   </View>
                 </Card.Content>
@@ -219,13 +240,12 @@ export default function HomeScreen() {
       <View style={styles.bottomSpacing} />
       <Modal visible={modalVisible} onDismiss={hideModal} contentContainerStyle={[styles.modal, {backgroundColor: theme.colors.surfaceVariant}]}>
           <Text style={styles.modalTitle}>{modalData.title}</Text>
+          {modalData.completed && (
+            <Text style={[styles.completedText, { color: theme.colors.primary }]}>
+              ✓ Hábito concluído
+            </Text>
+          )}
           
-          {/* <TextInput
-            style={styles.input}
-            placeholder={"Nome da Atividade"}
-            value={modalData.title}
-            readOnly
-          /> */}
           <View style={styles.inputView}>
             <Text>Descrição</Text>
             <TextInput
@@ -257,20 +277,24 @@ export default function HomeScreen() {
               onChangeText={text => setModalData({...modalData, commentary: text})}
             />
           </View>
-          <TouchableOpacity 
-          style={[styles.doneButton, {backgroundColor: theme.colors.primary}]}
-          onPress={() => {
-            try{
-              markHabitCompleted(auth?.currentUser?.uid!, modalData.habitId)
-              console.log("foi!");
-            }catch(error){
-              console.error(error)
-              }
-            }
-          }
-          >
-            <Text>Concluir</Text>
-          </TouchableOpacity>
+          {!modalData.completed && (
+            <TouchableOpacity 
+              style={[styles.doneButton, {backgroundColor: theme.colors.primary}]}
+              onPress={async () => {
+                try {
+                  const updatedHabit = await markHabitCompleted(auth?.currentUser?.uid!, modalData.habitId);
+                  setHabits(habits.map(habit => 
+                    habit.habitId === modalData.habitId ? updatedHabit : habit
+                  ));
+                  hideModal();
+                } catch (error: any) {
+                  alert(error.message);
+                }
+              }}
+            >
+              <Text>Concluir</Text>
+            </TouchableOpacity>
+          )}
         </Modal>
     </ScrollView>
   );
@@ -409,5 +433,11 @@ const styles = StyleSheet.create({
     padding: 10,
     alignSelf: "center",
     borderRadius: 8
-  }
+  },
+  completedText: {
+    textAlign: "center",
+    fontSize: 16,
+    fontWeight: "600",
+    marginBottom: 10
+  },
 });

@@ -5,4 +5,5 @@ export interface User{
   createdAt: string;
   groups: string[];
   streak?: number;
+  lastStreakUpdate?: string;
 }
