@@ -86,7 +86,7 @@ export default function ActivityScreen() {
         </AnimatedCard> */}
         <PresetComponent
           name={"Meditação"}
-          description={"Meditação Guiada [...]"}
+          description={"Encontre calma interior e clareza"}
           image={"https://cdn.pixabay.com/photo/2023/10/14/09/19/meditation-8314420_640.png"}
           type={"Meditação"}
           scoreValue={10}
@@ -94,7 +94,7 @@ export default function ActivityScreen() {
          />
           <PresetComponent
           name={"Mindfulness"}
-          description={"Meditação Guiada [...]"}
+          description={"Viva o momento presente e nada mais!"}
           image={"https://cdn.pixabay.com/photo/2021/12/02/22/02/mental-6841357_640.png"}
           type={"Meditação"}
           scoreValue={10}
@@ -102,7 +102,7 @@ export default function ActivityScreen() {
          />
           <PresetComponent
           name={"Exercícios Físicos"}
-          description={"Caminhada, corrida ao ar livre, musculação [...]"}
+          description={"Energia, saúde e disposição"}
           image={"https://cdn.pixabay.com/photo/2021/10/09/16/38/gym-6694666_640.png"}
           type={"Meditação"}
           scoreValue={10}
@@ -110,7 +110,7 @@ export default function ActivityScreen() {
          />
          <PresetComponent
           name={"Respiração Diafragmática"}
-          description={"Respiração guiada [...]"}
+          description={"Calme a mente e oxigene o corpo"}
           image={"https://cdn.pixabay.com/photo/2020/02/22/07/36/respiratory-system-4869736_640.png"}
           type={"Meditação"}
           scoreValue={10}
@@ -118,7 +118,7 @@ export default function ActivityScreen() {
          />
          <PresetComponent
           name={"Leitura"}
-          description={""}
+          description={"Que tal ler sobre..."}
           image={"https://cdn.pixabay.com/photo/2022/01/15/21/57/imagination-6940837_640.png"}
           type={"Meditação"}
           scoreValue={10}
@@ -126,7 +126,7 @@ export default function ActivityScreen() {
          />
          <PresetComponent
           name={"Pilates"}
-          description={""}
+          description={"Fortaleça seu corpo e melhore sua postura!"}
           image={"https://cdn.pixabay.com/photo/2020/10/31/11/21/yin-and-yang-5700930_640.png"}
           type={"Meditação"}
           scoreValue={10}
@@ -134,23 +134,23 @@ export default function ActivityScreen() {
          />
          <PresetComponent
           name={"Yoga"}
-          description={""}
+          description={"Conecte mente e corpo, cultivando equilíbrio"}
           image={"https://cdn.pixabay.com/photo/2020/11/03/13/04/yoga-5709767_640.png"}
           type={"Meditação"}
           scoreValue={10}
           theme={theme}
          />
-         <PresetComponent
+         {/* <PresetComponent
           name={"Hit Box"}
           description={""}
           image={"https://cdn.pixabay.com/photo/2022/01/15/21/57/imagination-6940837_640.png"}
           type={"Meditação"}
           scoreValue={10}
           theme={theme}
-         />
+         /> */}
          <PresetComponent
           name={"Jardinagem"}
-          description={""}
+          description={"Hoje irei plantar..."}
           image={"https://cdn.pixabay.com/photo/2020/10/18/20/43/plant-5666125_640.png"}
           type={"Meditação"}
           scoreValue={10}
@@ -158,7 +158,7 @@ export default function ActivityScreen() {
          />
          <PresetComponent
           name={"Artes Visuais"}
-          description={""}
+          description={"Que tal pintar sobre..."}
           image={"https://cdn.pixabay.com/photo/2022/08/12/18/28/woman-7382243_640.png"}
           type={"Meditação"}
           scoreValue={10}
@@ -166,7 +166,7 @@ export default function ActivityScreen() {
          />
          <PresetComponent
           name={"Dança Livre"}
-          description={""}
+          description={"Hoje tentarei dançar..."}
           image={"https://cdn.pixabay.com/photo/2022/08/30/00/24/jump-7420029_640.png"}
           type={"Meditação"}
           scoreValue={10}
@@ -174,7 +174,7 @@ export default function ActivityScreen() {
          />
          <PresetComponent
           name={"Escrita Criativa"}
-          description={""}
+          description={"Essa é a história de um..."}
           image={"https://cdn.pixabay.com/photo/2021/05/08/10/40/pen-6238177_640.png"}
           type={"Meditação"}
           scoreValue={10}
@@ -182,7 +182,7 @@ export default function ActivityScreen() {
          />
          <PresetComponent
           name={"Estudos"}
-          description={""}
+          description={"c² = a² + b²"}
           image={"https://cdn.pixabay.com/photo/2019/12/01/10/22/teacher-4665128_640.png"}
           type={"Meditação"}
           scoreValue={10}
@@ -190,7 +190,7 @@ export default function ActivityScreen() {
          />
          <PresetComponent
           name={"Ciclismo"}
-          description={""}
+          description={"Ciclismo é uma ótima atividade física"}
           image={"https://cdn.pixabay.com/photo/2024/02/24/04/04/bike-8593212_640.png"}
           type={"Meditação"}
           scoreValue={10}
@@ -198,8 +198,8 @@ export default function ActivityScreen() {
          />
          <PresetComponent
           name={"Alongamento"}
-          description={""}
-          image={"https://cdn.pixabay.com/photo/2022/01/15/21/57/imagination-6940837_640.png"}
+          description={"Alongar faz bem aos músculos!"}
+          image={"https://cdn.pixabay.com/photo/2022/01/16/14/24/yoga-6942198_640.png"}
           type={"Meditação"}
           scoreValue={10}
           theme={theme}
@@ -214,24 +214,24 @@ export default function ActivityScreen() {
          />
          <PresetComponent
           name={"Sono de Qualidade"}
-          description={""}
-          image={"https://cdn.pixabay.com/photo/2022/01/15/21/57/imagination-6940837_640.png"}
+          description={"7~8 Horas ao dia!"}
+          image={"https://img.freepik.com/free-vector/man-sleeping-with-stars-scene_603843-3611.jpg"}
           type={"Meditação"}
           scoreValue={10}
           theme={theme}
          />
          <PresetComponent
           name={"Hidratação"}
-          description={"2L ao Dia!"}
-          image={"https://cdn.pixabay.com/photo/2022/01/15/21/57/imagination-6940837_640.png"}
+          description={"2L ao dia!"}
+          image={"https://cdn.pixabay.com/photo/2022/07/12/14/33/bottle-7317511_640.png"}
           type={"Meditação"}
           scoreValue={10}
           theme={theme}
          />
          <PresetComponent
           name={"Atividade Voluntária"}
-          description={""}
-          image={"https://cdn.pixabay.com/photo/2022/01/15/21/57/imagination-6940837_640.png"}
+          description={"Hoje quero ajudar..."}
+          image={"https://cdn.pixabay.com/photo/2025/05/06/11/38/caregiver-9582527_640.png"}
           type={"Meditação"}
           scoreValue={10}
           theme={theme}
