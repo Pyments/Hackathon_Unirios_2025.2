@@ -1,22 +1,23 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { View, StyleSheet, ScrollView, TouchableOpacity } from "react-native";
 import { Text, Card, Surface, useTheme, Modal, TextInput } from "react-native-paper";
+import { Habit } from "@/types/Habit";
+import { useFocusEffect } from "@react-navigation/native";
+import { getAuth } from "firebase/auth";
 import Animated, {
+  Extrapolation,
   FadeInDown,
   FadeInUp,
+  interpolate,
   SlideInRight,
-  useSharedValue,
   useAnimatedStyle,
-  withSpring,
+  useSharedValue,
   withRepeat,
   withSequence,
-  interpolate,
-  Extrapolation,
+  withSpring,
 } from "react-native-reanimated";
 import { getUserHabits, markHabitCompleted } from "@/services/habitsService";
 import Fire from "../../assets/images/fire";
-import { Habit } from "@/types/Habit";
-import { getAuth } from "firebase/auth";
 
 const AnimatedCard = Animated.createAnimatedComponent(Card);
 const AnimatedSurface = Animated.createAnimatedComponent(Surface);
@@ -65,32 +66,26 @@ export default function HomeScreen() {
     };
   });
 
-  useEffect(() => {
-    const fetchHabits = async () => {
-      try {
-        // const auth = getAuth();
-        const userId = auth.currentUser?.uid;
-        if (!userId) return;
+  useFocusEffect(
+    useCallback(() => {
+      const fetchHabits = async () => {
+        try {
+          // const auth = getAuth();
+          const userId = auth.currentUser?.uid;
+          if (!userId) return;
 
-        const userHabits = await getUserHabits(userId);
-        setHabits(userHabits);
-      } catch (err) {
-        console.error("Erro ao carregar hábitos:", err);
-      } finally {
-        setLoading(false);
-      }
-    };
+          const userHabits = await getUserHabits(userId);
+          setHabits(userHabits);
+        } catch (err) {
+          console.error("Erro ao carregar hábitos:", err);
+        } finally {
+          setLoading(false);
+        }
+      };
 
-    fetchHabits();
-  }, []);
-
-  // const activities = [
-  //   { id: 1, title: "Atividade 01", completed: true },
-  //   { id: 2, title: "Atividade 02", completed: false },
-  //   { id: 3, title: "Atividade 03", completed: false },
-  //   { id: 4, title: "Atividade 04", completed: false },
-  //   { id: 5, title: "Atividade 05", completed: false },
-  // ];
+      fetchHabits();
+    }, [])
+  );
 
   console.log(habits);
   return (
@@ -169,8 +164,8 @@ export default function HomeScreen() {
                   // borderColor: activity.completed
                   //   ? theme.colors.primary
                   //   : theme.colors.outline,
-                  backgroundColor:theme.colors.surfaceVariant,
-                  borderColor:theme.colors.outline,
+                  backgroundColor: theme.colors.surfaceVariant,
+                  borderColor: theme.colors.outline,
                 },
               ]}
               onPress={() => {}}
@@ -178,7 +173,7 @@ export default function HomeScreen() {
             >
               <TouchableOpacity onPress={() => {
                 showModal();
-                setModalData({...modalData, habitId: habit.habitId, title: habit.title, description: habit.description!, timesPerDay: habit.timesPerDay })
+                setModalData({...modalData, habitId: habit.habitId!, title: habit.title, description: habit.description!, timesPerDay: habit.timesPerDay })
               }}>
                 <Card.Content style={styles.activityContent}>
                   <View style={styles.activityRow}>
