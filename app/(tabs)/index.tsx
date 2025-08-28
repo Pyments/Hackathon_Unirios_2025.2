@@ -1,17 +1,21 @@
-import React, { useEffect } from "react";
-import { View, StyleSheet, ScrollView } from "react-native";
-import { Text, Card, Surface, useTheme } from "react-native-paper";
+import { getUserHabits } from "@/services/habitsService";
+import { Habit } from "@/types/Habit";
+import { useFocusEffect } from "@react-navigation/native";
+import { getAuth } from "firebase/auth";
+import React, { useCallback, useEffect, useState } from "react";
+import { ScrollView, StyleSheet, View } from "react-native";
+import { Card, Surface, Text, useTheme } from "react-native-paper";
 import Animated, {
+  Extrapolation,
   FadeInDown,
   FadeInUp,
+  interpolate,
   SlideInRight,
-  useSharedValue,
   useAnimatedStyle,
-  withSpring,
+  useSharedValue,
   withRepeat,
   withSequence,
-  interpolate,
-  Extrapolation,
+  withSpring,
 } from "react-native-reanimated";
 import Fire from "../../assets/images/fire";
 
@@ -19,6 +23,8 @@ const AnimatedCard = Animated.createAnimatedComponent(Card);
 const AnimatedSurface = Animated.createAnimatedComponent(Surface);
 
 export default function HomeScreen() {
+  const [habits, setHabits] = useState<Habit[]>([]);
+  const [loading, setLoading] = useState(true);
   const theme = useTheme();
 
   const streakPulse = useSharedValue(0);
@@ -47,14 +53,36 @@ export default function HomeScreen() {
     };
   });
 
-  const activities = [
-    { id: 1, title: "Atividade 01", completed: true },
-    { id: 2, title: "Atividade 02", completed: false },
-    { id: 3, title: "Atividade 03", completed: false },
-    { id: 4, title: "Atividade 04", completed: false },
-    { id: 5, title: "Atividade 05", completed: false },
-  ];
+  useFocusEffect(
+    useCallback(() => {
+      const fetchHabits = async () => {
+        try {
+          const auth = getAuth();
+          const userId = auth.currentUser?.uid;
+          if (!userId) return;
 
+          const userHabits = await getUserHabits(userId);
+          setHabits(userHabits);
+        } catch (err) {
+          console.error("Erro ao carregar hábitos:", err);
+        } finally {
+          setLoading(false);
+        }
+      };
+
+      fetchHabits();
+    }, [])
+  );
+
+  // const activities = [
+  //   { id: 1, title: "Atividade 01", completed: true },
+  //   { id: 2, title: "Atividade 02", completed: false },
+  //   { id: 3, title: "Atividade 03", completed: false },
+  //   { id: 4, title: "Atividade 04", completed: false },
+  //   { id: 5, title: "Atividade 05", completed: false },
+  // ];
+
+  console.log(habits);
   return (
     <ScrollView
       style={[styles.container, { backgroundColor: theme.colors.background }]}
@@ -116,21 +144,23 @@ export default function HomeScreen() {
         </Text>
       </Animated.View>
       <View style={styles.activitiesContainer}>
-        {activities.map((activity, index) => (
+        {habits.map((habit, index) => (
           <Animated.View
-            key={activity.id}
+            key={habit.habitId}
             entering={SlideInRight.delay(index * 100).springify()}
           >
             <AnimatedCard
               style={[
                 styles.activityCard,
                 {
-                  backgroundColor: activity.completed
-                    ? theme.colors.primaryContainer
-                    : theme.colors.surfaceVariant,
-                  borderColor: activity.completed
-                    ? theme.colors.primary
-                    : theme.colors.outline,
+                  // backgroundColor: activity.completed
+                  //   ? theme.colors.primaryContainer
+                  //   : theme.colors.surfaceVariant,
+                  // borderColor: activity.completed
+                  //   ? theme.colors.primary
+                  //   : theme.colors.outline,
+                  backgroundColor: theme.colors.surfaceVariant,
+                  borderColor: theme.colors.outline,
                 },
               ]}
               onPress={() => {}}
@@ -143,19 +173,20 @@ export default function HomeScreen() {
                       style={[
                         styles.activityTitle,
                         {
-                          color: activity.completed
-                            ? theme.colors.onPrimaryContainer
-                            : theme.colors.onSurfaceVariant,
+                          // color: activity.completed
+                          //   ? theme.colors.onPrimaryContainer
+                          //   : theme.colors.onSurfaceVariant,
+                          color: theme.colors.onSurfaceVariant,
                         },
                       ]}
                     >
-                      {activity.title}
+                      {habit.title}
                     </Text>
                     <Text>Usuário / detalhe</Text>
                   </View>
                   <View style={styles.activityCardInfo}>
                     <Text>13:22</Text>
-                    {activity.completed ? (
+                    {/* {habit.completed ? (
                       <Animated.Text
                         entering={FadeInDown.delay(200 + index * 100)}
                         style={[
@@ -167,7 +198,7 @@ export default function HomeScreen() {
                       </Animated.Text>
                     ) : (
                       <View style={{ width: 20 }}></View>
-                    )}
+                    )} */}
                   </View>
                 </View>
               </Card.Content>

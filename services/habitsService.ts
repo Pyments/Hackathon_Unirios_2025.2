@@ -1,28 +1,28 @@
 import { db, FIREBASE_COLLECTIONS } from "@/FirebaseConfig";
 import { Habit } from "@/types/Habit";
-import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, orderBy, query, setDoc, where } from "firebase/firestore";
+import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, orderBy, query, updateDoc, where } from "firebase/firestore";
 import { markDailyStreak } from "./userService";
 
-export const createUserHabit = async (habit: Habit): Promise<Habit> => {
-  await setDoc(doc(db, FIREBASE_COLLECTIONS.HABITS, habit.habitId), habit);
-  return habit;
+export const createUserHabit = async (userId: string, habit: Habit): Promise<Habit> => {
+  const habitRef = await addDoc(
+    collection(db, FIREBASE_COLLECTIONS.USERS, userId, FIREBASE_COLLECTIONS.HABITS),
+    habit
+  );
+  return {...habit, habitId: habitRef.id, completed: false};
 };
 
 export const getUserHabits = async (userId: string): Promise<Habit[]> => {
-  const habitsRef = collection(db, FIREBASE_COLLECTIONS.HABITS);
-  const q = query(
-    habitsRef,
-    where("userId", "==", userId),
-    orderBy("createdAt", "desc")
-  );
-  
+  if (!userId) throw new Error('ID do usuário não especificado');
+
+  const habitsRef = collection(db, FIREBASE_COLLECTIONS.USERS, userId!, FIREBASE_COLLECTIONS.HABITS);
+  const q = query(habitsRef, orderBy("createdAt", "desc"));
   const querySnapshot = await getDocs(q);
   const habits: Habit[] = [];
   
   querySnapshot.forEach((doc) => {
-    habits.push(doc.data() as Habit);
+    habits.push({ habitId: doc.id, ...doc.data() }as Habit );
   });
-  
+
   return habits;
 };
 
@@ -61,9 +61,14 @@ export const markHabitCompleted = async (userId: string, habitId: string): Promi
 
     if (dailyCheckInsCount >= timesPerDay) {
       await markDailyStreak(userId);
+      const habitRef = doc(db, FIREBASE_COLLECTIONS.USERS, userId, FIREBASE_COLLECTIONS.HABITS, habitId);
+      await updateDoc(habitRef, {
+        completed: true,
+        completedAt: new Date().toISOString()
+      });
     }
   } catch (error) {
-    
+    console.error("Erro ao marcar hábito como concluído:", error);
   }
 }
 

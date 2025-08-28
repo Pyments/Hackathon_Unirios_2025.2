@@ -1,5 +1,3 @@
-import { Habit } from './Habit';
-
 export interface User{
   uid: string;
   name: string;
@@ -7,8 +5,4 @@ export interface User{
   createdAt: string;
   groups: string[];
   streak?: number;
-}
-
-export interface UserHabit extends Habit {
-  userId: string;
 }
